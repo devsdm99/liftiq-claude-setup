@@ -106,4 +106,19 @@ _Próxima entrada: semana 1 — `CLAUDE.md` real para agentdeck_
 
 ### Post asociado
 
-[Semana 3 — el primer subagente real (próximamente, martes 19 mayo)](https://sergiodima.dev/multiagente)
+[Semana 3 — el primer subagente real](https://sergiodima.dev/multiagente) (publicado martes 19 mayo)
+
+---
+
+## [Semana 4] — desde 2026-05-20
+
+### Cambios
+
+- **Segundo agente del equipo: Doc Writer** (miércoles 20 mayo). Vive en `.claude/agents/doc-writer.md` del setup repo + copia en el repo de la app. Especialista en documentación: README, CHANGELOG, LESSONS, secciones narrativas de AGENTS.md. NO escribe código, NO toca schema, NO toca el bloque protegido `BEGIN:nextjs-agent-rules`. Tools: Read, Write, Edit, Grep, Glob, Bash (solo para git log). Modelo sonnet-4-6.
+- **Sistema de file-locking nativo de Claude Code** (`.claude/hooks/file-lock.sh` + `.claude/settings.json`). Hooks en `PreToolUse`/`PostToolUse` (matcher `Edit|Write|MultiEdit`) y en `Stop`/`SubagentStop`. Estado local en `.claude/state/locks.json` (gitignored). TTL 5 min. Bash + jq por latencia (<50ms vs 200-500ms de un script Node).
+- **Verificado con prueba de concurrencia real:** dos `bash file-lock.sh acquire` simultáneos con el mismo `file_path` y `session_id` distintos → exactamente una pasa, exactamente una bloqueada. Dos corridas seguidas. Sin race conditions detectables en 100ms.
+- **LESSON #8:** cómo evito que dos agentes editen el mismo archivo a la vez. Material directo para el post de la semana 4.
+
+### Post asociado
+
+[Semana 4 — Cómo evito que dos agentes editen el mismo archivo a la vez (próximamente, martes 26 mayo)](https://sergiodima.dev/multiagente)

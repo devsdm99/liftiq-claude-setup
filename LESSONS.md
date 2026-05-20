@@ -249,6 +249,63 @@ Resultado: la página del listado carga al instante. **Sin paginación, sin lazy
 
 **Coste de la lección de performance:** 20 minutos de refactor de query. Lección perpetua.
 
-**Post:** [Semana 3 — el primer subagente real (próximamente)](https://sergiodima.dev/multiagente) _(publicación martes 19 mayo 2026)_
+**Post:** [Semana 3 — el primer subagente real](https://sergiodima.dev/multiagente) _(publicado martes 19 mayo 2026)_
+
+---
+
+## 2026-05-20 — Cómo evito que dos agentes editen el mismo archivo a la vez (hooks de Claude Code)
+
+**Contexto:** semana 4, segundo agente del equipo. Ya tengo View Builder operativo desde la semana 3. Esta semana añado Doc Writer (escribe README, CHANGELOG, LESSONS, etc.). En cuanto hay dos agentes con permiso de Write/Edit, aparece un problema real: **pueden tocar el mismo archivo a la vez**.
+
+Caso de colisión natural: el View Builder construye una pantalla nueva y quiere mencionarla en el README. El Doc Writer está actualizando el CHANGELOG y también necesita tocar README para reflejar la nueva sección. Ambos lanzan `Write` sobre `/Users/.../README.md` casi simultáneos.
+
+Sin coordinación, el resultado es uno de tres: (a) gana el último escritor y se pierde el cambio del primero, (b) los dos sobrescriben sin saberlo y queda inconsistente, (c) bug silencioso que descubres a los días.
+
+**Lo que hice:** un **hook nativo de Claude Code** que actúa como lock por archivo. Vive en `.claude/hooks/file-lock.sh` y se cablea desde `.claude/settings.json`:
+
+```json
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          { "type": "command", "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/file-lock.sh acquire" }
+        ]
+      }
+    ],
+    "PostToolUse": [ { "matcher": "Edit|Write|MultiEdit", "hooks": [ { "type": "command", "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/file-lock.sh release" } ] } ],
+    "Stop": [ { "hooks": [ { "type": "command", "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/file-lock.sh release-session" } ] } ],
+    "SubagentStop": [ { "hooks": [ { "type": "command", "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/file-lock.sh release-session" } ] } ]
+  }
+}
+```
+
+**Cómo funciona:**
+
+1. **`PreToolUse`** (matcher `Edit|Write|MultiEdit`): antes de cualquier edición, el hook lee `.claude/state/locks.json`, busca si **otra session** tiene el lock de ese `file_path`. Si está libre → adquiere lock y devuelve exit 0 (deja pasar). Si está ocupado → exit 1 y mensaje útil. Claude Code respeta exit ≠ 0 y bloquea la operación.
+2. **`PostToolUse`**: libera el lock del archivo al terminar el Write. Best-effort, siempre exit 0.
+3. **`Stop` y `SubagentStop`**: limpia todos los locks de esa session (por si un agente murió sin liberar).
+4. **TTL de 5 minutos**: lock que no se libera se pasa por caducidad. Evita locks fantasma indefinidos.
+
+**Detalles de implementación que importan:**
+
+1. **Bash + jq, no Node ni Python.** El hook se ejecuta cientos de veces al día. Cada vez que arranca un script, paga latencia. Bash + jq arranca en <50ms; un script Node tardaría 200-500ms. Para algo que vive en el critical path de cada edit, ese delta importa.
+2. **El estado vive en archivo JSON local, no en Postgres ni Redis.** Esto NO es un sistema de concurrencia distribuido. Es un lock local de un proceso de Claude Code en una sola máquina. Para multi-usuario habría que poner el estado en algo persistente, pero eso es ridículo para hoy — el proyecto no tiene CI ni equipos.
+3. **Lock por session_id, no por agente.** El payload del hook trae `session_id` (de la sesión actual de Claude Code) pero no trae `agent_name` directamente. Lo que importa: si la MISMA session pide el mismo archivo dos veces seguidas, no se bloquea a sí misma. Si OTRA session lo pide → bloqueo.
+4. **El lock secundario sobre el propio `locks.json`** evita race conditions cuando dos hooks intentan modificar el JSON a la vez. macOS no trae `flock`, así que uso un `O_EXCL` con `set -o noclobber` + retries — primitivo pero funciona.
+5. **`.claude/state/` está en `.gitignore`.** El estado es local de cada máquina. Si commiteas `locks.json`, el repo se llena de basura efímera.
+
+**Verificación:** test concurrente lanzando dos `bash file-lock.sh acquire` simultáneos con el mismo `file_path` y `session_id` distintos. Resultado verificado dos veces seguidas: exactamente una sesión pasa (exit 0), exactamente una bloqueada (exit 1) con mensaje útil. Sin race conditions detectables en 100ms de margen.
+
+**La regla que aplico ahora:**
+
+- **En cuanto hay dos agentes con permiso de escritura, hay que orquestar la concurrencia.** No es opcional. Sin orquestación, los conflictos son cuestión de tiempo.
+- **Hooks de Claude Code son el sitio correcto para esto**, no la lógica del agente. Razón: si pones la coordinación dentro de los `.md` de los agentes, dependes de que cada agente "recuerde" preguntar antes de escribir — y los agentes olvidan. Si está en el hook, **es imposible saltárselo**.
+- **Los hooks `Stop` y `SubagentStop` son críticos.** Sin ellos, una sesión que muere sin liberar deja locks fantasma hasta que caducan por TTL. Con ellos, el cleanup es inmediato.
+
+**Coste:** ~2h entre diseño, escritura y verificación. La parte más larga fue elegir lock local sobre JSON vs un lock más sofisticado — la respuesta correcta casi siempre es la opción local cuando el alcance es local.
+
+**Post:** [Semana 4 — Cómo evito que dos agentes editen el mismo archivo a la vez (próximamente)](https://sergiodima.dev/multiagente) _(publicación martes 26 mayo 2026)_
 
 ---
