@@ -306,6 +306,40 @@ Sin coordinación, el resultado es uno de tres: (a) gana el último escritor y s
 
 **Coste:** ~2h entre diseño, escritura y verificación. La parte más larga fue elegir lock local sobre JSON vs un lock más sofisticado — la respuesta correcta casi siempre es la opción local cuando el alcance es local.
 
-**Post:** [Semana 4 — Cómo evito que dos agentes editen el mismo archivo a la vez (próximamente)](https://sergiodima.dev/multiagente) _(publicación martes 26 mayo 2026)_
+**Post:** [Semana 4 — Cómo evito que dos agentes editen el mismo archivo a la vez](https://sergiodima.dev/multiagente) _(publicado martes 26 mayo 2026)_
+
+---
+
+## 2026-05-26 — Decisión de pricing en código, no en Notion
+
+**Contexto:** semana 5 del plan editorial es la "decisión final de pricing". El tema del post correspondiente toca el martes 2 junio. Y aquí venía la tentación clásica: redactar un documento Notion con las cifras, prometer en el post que "esto es lo que se va a cobrar" y dejar la implementación para la semana 6.
+
+Lo descarté en 30 segundos. Y la razón es la misma que vengo aplicando desde la semana 1: **build-in-public exige distinguir hipótesis de hechos verificados**. Si el pricing está solo en un documento privado, es hipótesis. Si está en una página pública del producto, es hecho.
+
+**Lo que hice:** construir `/pricing` como página pública en el grupo `(marketing)/` del repo de la app **antes** de redactar el post. Tres planes (Free, Pro mensual 12,99 €, Pro Anual 109 €), comparativa de features en tabla, FAQ honesto con cuatro preguntas reales (no ocho de relleno), CTA según haya o no sesión activa.
+
+**Decisiones concretas tomadas (firmes desde hoy, revisables solo con datos reales):**
+
+| Plan | Precio | Repos | Histórico | Diff | Re-escaneo | Export |
+|---|---|---|---|---|---|---|
+| Free | 0 € | 3 | últimos 5 por repo | — | — | — |
+| Pro | 12,99 €/mes | ∞ | completo | ✓ | programado | JSON / Markdown |
+| Pro Anual | 109 €/año | igual que Pro | igual | ✓ | ✓ | ✓ |
+
+Trial: 10 días de Pro sin tarjeta al registrarse.
+
+**Tres decisiones que tomé hoy y que vale la pena explicar:**
+
+1. **"Histórico" no es binario.** En Free se ven los últimos 5 scans por repo; en Pro se ve todo. La razón: un usuario casual no necesita más de 5 snapshots para ver evolución, pero un equipo serio sí. Y el storage cuesta — si en Free es ilimitado, alguien encuentra cómo reventarlo con 10.000 scans semanales.
+2. **No hay plan "Team" o "Enterprise" todavía.** Es la pregunta del FAQ. La respuesta honesta: porque no hay equipos de verdad usándolo. Cuando los haya, lo construyo. Inventar planes para gente que no existe es la forma rápida de tener una página de pricing que aterriza mal.
+3. **"Re-escaneo programado" en Pro, no manual.** El re-escaneo manual ya está en Free (botón "Re-escanear" en el detalle del repo). Lo Pro es que se ejecute solo cada X horas/días. Es la diferencia entre "lo veo cuando me acuerdo" y "tengo un dashboard que se actualiza solo".
+
+**La regla que me llevo:** cuando una semana toque "decisión X", **la decisión es tomarla en código, no en un documento**. La diferencia entre las dos formas no es de fondo, es de compromiso público. Una página pública de pricing tiene URLs que la gente recuerda, capturas que la gente comparte, y precios que ya no se pueden negociar a la baja en privado sin perder credibilidad.
+
+**Bonus de UX honesta:** la página de pricing no tiene asterisks ni letra pequeña. No hay "starting from", no hay "contáctanos". Lo que ves es lo que cobramos. Y el FAQ responde lo que la gente pregunta antes de pagar (qué pasa si cancelo, qué pasa con mis datos si vuelvo a Free, por qué no hay plan equipo) — no lo que el marketing quiere que pregunten.
+
+**Coste:** ~2h de diseño + escritura + revisión. Lo que evité: una semana entera arrastrando "decidir pricing" como una tarea blandita en el calendario, y un post 5 vacío que prometiera lo que ya tendría que estar visible.
+
+**Post:** [Semana 5 — Decisión de pricing en código, no en Notion (próximamente)](https://sergiodima.dev/multiagente) _(publicación martes 2 junio 2026)_
 
 ---

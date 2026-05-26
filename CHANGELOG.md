@@ -121,4 +121,18 @@ _Próxima entrada: semana 1 — `CLAUDE.md` real para agentdeck_
 
 ### Post asociado
 
-[Semana 4 — Cómo evito que dos agentes editen el mismo archivo a la vez (próximamente, martes 26 mayo)](https://sergiodima.dev/multiagente)
+[Semana 4 — Cómo evito que dos agentes editen el mismo archivo a la vez](https://sergiodima.dev/multiagente) (publicado martes 26 mayo)
+
+---
+
+## [Semana 5] — desde 2026-05-26
+
+### Cambios
+
+- **Decisión final de pricing tomada en código, no en Notion** (martes 26 mayo, sesión tarde tras el post 4). Página pública `/pricing` en el grupo `(marketing)/` del repo de la app con los tres planes (Free 0 € · Pro 12,99 €/mes · Pro Anual 109 €/año), comparativa, FAQ honesto y CTAs según sesión.
+- Link a `/pricing` añadido al nav del marketing layout y CTA discreto en la home.
+- **LESSON #9:** decisión de pricing en código, no en Notion. La diferencia es de compromiso público, no de fondo. La política se vuelve hecho verificado en cuanto vive en una URL.
+
+### Post asociado
+
+[Semana 5 — Decisión de pricing en código, no en Notion (próximamente, martes 2 junio)](https://sergiodima.dev/multiagente)
